@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>武侠跑团游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1f25 0%, #2c3e50 100%);
+            color: #f0f0f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px;
+            margin-bottom: 30px;
+            background: linear-gradient(to right, #8B4513, #A0522D);
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            border-bottom: 5px solid #D2691E;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 5px rgba(0, 0, 0, 0.7);
+            color: #FFD700;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #FFEBCD;
+        }
+        
+        .game-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 900px) {
+            .game-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .panel {
+            background: rgba(30, 30, 40, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid #444;
+        }
+        
+        .panel-title {
+            font-size: 1.5rem;
+            color: #FFA500;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #FFA500;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .stat {
+            background: rgba(50, 50, 60, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .stat-name {
+            font-weight: bold;
+            color: #4FC3F7;
+        }
+        
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #FFEB3B;
+        }
+        
+        .stat.hp { border-left-color: #F44336; }
+        .stat.mp { border-left-color: #2196F3; }
+        
+        .story-box {
+            height: 300px;
+            overflow-y: auto;
+            background: rgba(20, 20, 25, 0.8);
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            line-height: 1.6;
+            border: 1px solid #555;
+        }
+        
+        .story-text {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        
+        .story-npc {
+            color: #81C784;
+            font-style: italic;
+        }
+        
+        .choices-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .choice-btn {
+            background: linear-gradient(to right, #3a7bd5, #00d2ff);
+            color: white;
+            border: none;
+            padding: 12px 15px;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+        }
+        
+        .choice-btn:hover {
+            background: linear-gradient(to right, #2a6bc5, #00b2e0);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .choice-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .dice-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .dice-btn {
+            background: #9C27B0;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .dice-btn:hover {
+            background: #7B1FA2;
+        }
+        
+        .dice-result {
+            background: #333;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 1.2rem;
+            text-align: center;
+            margin-top: 10px;
+            border: 1px solid #666;
+        }
+        
+        .inventory-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .item {
+            background: rgba(60, 60, 70, 0.8);
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            border: 1px solid #777;
+        }
+        
+        .item-name {
+            font-weight: bold;
+            color: #FF9800;
+        }
+        
+        .item-count {
+            font-size: 1.5rem;
+            color: #4CAF50;
+        }
+        
+        .combat-log {
+            height: 200px;
+            overflow-y: auto;
+            background: rgba(20, 20, 25, 0.8);
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-family: monospace;
+            border: 1px solid #555;
+        }
+        
+        .combat-msg {
+            margin-bottom: 5px;
+        }
+        
+        .player-msg { color: #4FC3F7; }
+        .enemy-msg { color: #F44336; }
+        .damage-msg { color: #FF9800; }
+        .heal-msg { color: #4CAF50; }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .control-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            flex: 1;
+        }
+        
+        .save-btn { background: #4CAF50; color: white; }
+        .load-btn { background: #2196F3; color: white; }
+        .reset-btn { background: #F44336; color: white; }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: #2c3e50;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-title {
+            color: #FFA500;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ddd;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #666;
+            background: #34495e;
+            color: white;
+            font-size: 1rem;
+        }
+        
+        .start-btn {
+            background: linear-gradient(to right, #4CAF50, #2E7D32);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #444;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: #4CAF50;
+            color: white;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+            display: none;
+        }
+        
+        .xp-bar-container {
+            width: 100%;
+            background: #333;
+            height: 20px;
+            border-radius: 10px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .xp-bar {
+            height: 100%;
+            background: linear-gradient(to right, #4CAF50, #8BC34A);
+            width: 0%;
+            transition: width 0.5s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🗡️ 武侠跑团游戏 🏮</h1>
+            <p class="subtitle">仗剑江湖，快意恩仇，你的传奇由你书写！</p>
+        </header>
+        
+        <div id="startModal" class="modal">
+            <div class="modal-content">
+                <h2 class="modal-title">创建你的武侠角色</h2>
+                <div class="form-group">
+                    <label for="playerName">角色名：</label>
+                    <input type="text" id="playerName" class="form-control" placeholder="请输入你的江湖名号" value="江湖游侠">
+                </div>
+                <div class="form-group">
+                    <label for="playerClass">选择门派：</label>
+                    <select id="playerClass" class="form-control">
+                        <option value="swordsman">剑客 - 平衡型，剑法精湛</option>
+                        <option value="monk">少林弟子 - 高防御，拳法刚猛</option>
+                        <option value="assassin">刺客 - 高攻击，身法敏捷</option>
+                        <option value="scholar">书生 - 高内力，智谋过人</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>初始属性点分配（剩余：<span id="pointsLeft">20</span>）</label>
+                    <div class="stat">
+                        <div>力量（影响攻击力）: <input type="number" id="strPoints" min="5" max="15" value="5" class="form-control" style="width: 80px; display: inline-block;"></div>
+                    </div>
+                    <div class="stat">
+                        <div>体质（影响生命值）: <input type="number" id="conPoints" min="5" max="15" value="5" class="form-control" style="width: 80px; display: inline-block;"></div>
+                    </div>
+                    <div class="stat">
+                        <div>敏捷（影响闪避）: <input type="number" id="dexPoints" min="5" max="15" value="5" class="form-control" style="width: 80px; display: inline-block;"></div>
+                    </div>
+                    <div class="stat">
+                        <div>内力（影响技能）: <input type="number" id="intPoints" min="5" max="15" value="5" class="form-control" style="width: 80px; display: inline-block;"></div>
+                    </div>
+                </div>
+                <button class="start-btn" onclick="startGame()">开始江湖之旅</button>
+            </div>
+        </div>
+        
+        <div id="gameContent" style="display: none;">
+            <div class="game-container">
+                <!-- 左栏：角色状态和物品 -->
+                <div>
+                    <div class="panel">
+                        <h3 class="panel-title">👤 角色状态</h3>
+                        <div class="stats-container">
+                            <div class="stat">
+                                <div class="stat-name">角色名</div>
+                                <div class="stat-value" id="charName">-</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-name">门派</div>
+                                <div class="stat-value" id="charClass">-</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-name">等级</div>
+                                <div class="stat-value" id="charLevel">1</div>
+                            </div>
+                            <div class="stat hp">
+                                <div class="stat-name">生命值</div>
+                                <div class="stat-value" id="charHP">100/100</div>
+                            </div>
+                            <div class="stat mp">
+                                <div class="stat-name">内力值</div>
+                                <div class="stat-value" id="charMP">100/100</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-name">攻击力</div>
+                                <div class="stat-value" id="charAttack">10</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-name">防御力</div>
+                                <div class="stat-value" id="charDefense">5</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-name">经验值</div>
+                                <div class="stat-value" id="charXP">0/100</div>
+                                <div class="xp-bar-container">
+                                    <div class="xp-bar" id="xpBar"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="panel" style="margin-top: 20px;">
+                        <h3 class="panel-title">🎒 背包物品</h3>
+                        <div class="inventory-container" id="inventory">
+                            <!-- 物品动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <div class="panel" style="margin-top: 20px;">
+                        <h3 class="panel-title">⚔️ 战斗记录</h3>
+                        <div class="combat-log" id="combatLog">
+                            <div class="combat-msg">战斗尚未开始...</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 右栏：剧情和选择 -->
+                <div>
+                    <div class="panel">
+                        <h3 class="panel-title">📖 当前剧情</h3>
+                        <div class="story-box" id="storyBox">
+                            <!-- 剧情文本动态生成 -->
+                        </div>
+                        
+                        <h4 class="panel-title">🔀 你的选择</h4>
+                        <div class="choices-container" id="choicesContainer">
+                            <!-- 选择按钮动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <div class="panel" style="margin-top: 20px;">
+                        <h3 class="panel-title">🎲 掷骰系统</h3>
+                        <p>点击骰子进行技能检定：</p>
+                        <div class="dice-container">
+                            <button class="dice-btn" onclick="rollDice(20)">1d20</button>
+                            <button class="dice-btn" onclick="rollDice(12)">1d12</button>
+                            <button class="dice-btn" onclick="rollDice(10)">1d10</button>
+                            <button class="dice-btn" onclick="rollDice(8)">1d8</button>
+                            <button class="dice-btn" onclick="rollDice(6)">1d6</button>
+                            <button class="dice-btn" onclick="rollDice(4)">1d4</button>
+                            <button class="dice-btn" onclick="rollDice(100)">1d100</button>
+                        </div>
+                        <div class="dice-result" id="diceResult">点击上方按钮掷骰</div>
+                    </div>
+                    
+                    <div class="panel" style="margin-top: 20px;">
+                        <h3 class="panel-title">🕹️ 游戏控制</h3>
+                        <div class="controls">
+                            <button class="control-btn save-btn" onclick="saveGame()">💾 保存游戏</button>
+                            <button class="control-btn load-btn" onclick="loadGame()">📂 读取游戏</button>
+                            <button class="control-btn reset-btn" onclick="resetGame()">🔄 重新开始</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>武侠跑团游戏 v1.0 | 完全在浏览器中运行 | 使用本地存储保存进度</p>
+            <p>温馨提示：游戏进度会自动保存，但清除浏览器数据会丢失存档</p>
+        </footer>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // 游戏数据
+        const gameData = {
+            player: {
+                name: "",
+                class: "",
+                level: 1,
+                xp: 0,
+                xpToNext: 100,
+                maxHP: 100,
+                currentHP: 100,
+                maxMP: 100,
+                currentMP: 100,
+                attack: 10,
+                defense: 5,
+                strength: 5,
+                constitution: 5,
+                dexterity: 5,
+                intelligence: 5
+            },
+            
+            inventory: [
+                { id: 1, name: "普通长剑", type: "weapon", count: 1, effect: "攻击力+5" },
+                { id: 2, name: "布衣", type: "armor", count: 1, effect: "防御力+2" },
+                { id: 3, name: "疗伤药", type: "consumable", count: 3, effect: "恢复30HP" },
+                { id: 4, name: "内力丸", type: "consumable", count: 2, effect: "恢复20MP" },
+                { id: 5, name: "银两", type: "currency", count: 50, effect: "货币" }
+            ],
+            
+            currentStory: 1,
+            gameTurn: 1,
+            lastChoice: "",
+            
+            // 剧情分支数据
+            storyBranches: {
+                1: {
+                    title: "初入江湖",
+                    text: "你从沉睡中醒来，发现自己躺在一座破旧的庙宇中。窗外阳光刺眼，你揉了揉眼睛，记忆一片模糊。身上只穿了一件布衣，手里握着一把普通的长剑。庙外的牌匾上写着'青石镇'三个大字。你感到一阵饥饿，决定走出庙宇看看外面的世界...",
+                    choices: [
+                        { text: "A. 探索青石镇街道", nextStory: 2, effect: "无" },
+                        { text: "B. 前往镇上客栈吃饭", nextStory: 3, effect: "消耗5银两" },
+                        { text: "C. 在庙宇中休息", nextStory: 4, effect: "恢复10HP" }
+                    ]
+                },
+                2: {
+                    title: "街头遇险",
+                    text: "你走出庙宇，来到青石镇的街道上。街道两旁是各种商铺，行人匆匆。突然，三个地痞流氓拦住了你的去路，为首的一人狞笑道：'新来的？懂不懂规矩？交10两银子保护费，不然让你尝尝苦头！'",
+                    choices: [
+                        { text: "A. 拔剑迎战（需要力量检定）", nextStory: 5, effect: "战斗" },
+                        { text: "B. 交出银两（需要10银两）", nextStory: 6, effect: "失去10银两" },
+                        { text: "C. 试图说服他们（需要口才检定）", nextStory: 7, effect: "无" }
+                    ]
+                },
+                3: {
+                    title: "客栈奇遇",
+                    text: "你来到'悦来客栈'，里面人声鼎沸。你点了一碗面和几个馒头，花了5两银子。正吃着，听到邻桌几位江湖人士在谈论附近黑风山的山贼，据说他们最近抢了一批官银，官府正在悬赏捉拿。",
+                    choices: [
+                        { text: "A. 上前打听详情", nextStory: 8, effect: "获得情报" },
+                        { text: "B. 继续吃饭，不理会", nextStory: 9, effect: "无" },
+                        { text: "C. 吃完后立即前往黑风山", nextStory: 10, effect: "战斗准备" }
+                    ]
+                },
+                4: {
+                    title: "庙宇秘密",
+                    text: "你决定在庙宇中休息。靠在墙边，你感到体力有所恢复。突然，你注意到神像底座似乎有个暗格。你好奇地走上前去，轻轻一推，暗格打开了，里面似乎藏着什么东西...",
+                    choices: [
+                        { text: "A. 伸手取出物品", nextStory: 11, effect: "获得物品" },
+                        { text: "B. 担心有机关，先检查", nextStory: 12, effect: "无" },
+                        { text: "C. 觉得不该动他人之物，离开", nextStory: 1, effect: "无" }
+                    ]
+                },
+                5: {
+                    title: "街头战斗",
+                    text: "你决定不向恶势力低头，拔剑指向地痞：'要钱没有，要剑有一把！' 地痞们被你的气势吓了一跳，但随即露出凶狠的表情，掏出棍棒向你冲来！",
+                    choices: [
+                        { text: "A. 全力进攻（力量检定）", nextStory: 13, effect: "战斗" },
+                        { text: "B. 防守反击（防御检定）", nextStory: 14, effect: "战斗" },
+                        { text: "C. 使用轻功逃跑（敏捷检定）", nextStory: 15, effect: "逃跑" }
+                    ]
+                },
+                6: {
+                    title: "破财消灾",
+                    text: "你不想惹事，不情愿地掏出10两银子交给地痞。地痞头子掂了掂银子，满意地笑道：'算你识相，以后每月都要交！' 说完带着手下扬长而去。你虽然心有不甘，但暂时避免了冲突。",
+                    choices: [
+                        { text: "继续前进", nextStory: 16, effect: "无" }
+                    ]
+                },
+                7: {
+                    title: "智退敌手",
+                    text: "你镇定地对地痞们说：'各位兄弟，我刚到贵地，身无分文。不如交个朋友，日后也好有个照应。' 地痞们互相看了看，似乎有些犹豫。这时你需要展现你的口才说服他们。",
+                    choices: [
+                        { text: "A. 进行说服检定（1d20+内力）", nextStory: 17, effect: "检定" }
+                    ]
+                },
+                8: {
+                    title: "山贼情报",
+                    text: "你端起酒碗走到邻桌，拱手道：'各位大侠，小弟初来乍到，刚才听到各位谈及黑风山，不知可否详细说说？' 其中一位年长的侠客看了你一眼，说道：'小兄弟，黑风山贼寇凶残，为首的叫'黑旋风'，有二十多人，官府悬赏100两银子。'",
+                    choices: [
+                        { text: "A. 感谢告知，前往黑风山", nextStory: 10, effect: "获得悬赏任务" },
+                        { text: "B. 先提升实力再去", nextStory: 18, effect: "无" }
+                    ]
+                },
+                11: {
+                    title: "神秘秘籍",
+                    text: "你小心翼翼地从暗格中取出一个油布包裹。打开一看，里面是一本泛黄的古籍，封面上写着《基础内功心法》。这似乎是一本武功秘籍！",
+                    choices: [
+                        { text: "A. 立即学习", nextStory: 19, effect: "学会内功心法" },
+                        { text: "B. 收起来以后再看", nextStory: 20, effect: "获得秘籍" }
+                    ]
+                },
+                13: {
+                    title: "胜利",
+                    text: "经过一番激战，你成功击败了三个地痞。虽然受了些轻伤，但你在战斗中获得了宝贵的经验。地痞们丢下几两银子逃走了。",
+                    choices: [
+                        { text: "继续冒险", nextStory: 21, effect: "获得20经验，10银两" }
+                    ]
+                },
+                16: {
+                    title: "集市见闻",
+                    text: "你继续在镇上闲逛，来到热闹的集市。这里有各种摊位：武器铺、药铺、杂货铺。你可以购买装备和药品，为接下来的冒险做准备。",
+                    choices: [
+                        { text: "A. 前往武器铺", nextStory: 22, effect: "商店" },
+                        { text: "B. 前往药铺", nextStory: 23, effect: "商店" },
+                        { text: "C. 离开集市", nextStory: 1, effect: "无" }
+                    ]
+                },
+                19: {
+                    title: "内功初成",
+                    text: "你按照秘籍上的方法打坐修炼，感觉到一股暖流在体内运行。几个时辰后，你睁开眼睛，感觉神清气爽，内力有所增长！",
+                    choices: [
+                        { text: "继续修炼", nextStory: 24, effect: "内力+10" }
+                    ]
+                },
+                22: {
+                    title: "武器铺",
+                    text: "武器铺老板热情地招呼你：'客官，看看需要什么？我这里有上好的宝剑、宝刀。' 墙上挂着各种兵器，价格不菲。",
+                    choices: [
+                        { text: "A. 购买精钢剑（30银两，攻击+8）", nextStory: 25, effect: "购买" },
+                        { text: "B. 购买环首刀（25银两，攻击+6）", nextStory: 25, effect: "购买" },
+                        { text: "C. 离开", nextStory: 16, effect: "无" }
+                    ]
+                }
+            }
+        };
+
+        // 游戏状态
+        let currentGameData = JSON.parse(JSON.stringify(gameData));
+        
+        // 显示开始界面
+        document.getElementById('startModal').style.display = 'flex';
+        
+        // 属性点分配逻辑
+        function updatePoints() {
+            const str = parseInt(document.getElementById('strPoints').value) || 5;
+            const con = parseInt(document.getElementById('conPoints').value) || 5;
+            const dex = parseInt(document.getElementById('dexPoints').value) || 5;
+            const int = parseInt(document.getElementById('intPoints').value) || 5;
+            
+            const total = str + con + dex + int;
+            const pointsLeft = 20 - (total - 20); // 每个属性基础5点，共20点
+            
+            document.getElementById('pointsLeft').textContent = pointsLeft;
+            
+            // 如果超过点数限制，调整
+            if (pointsLeft < 0) {
+                document.getElementById('strPoints').value = 5;
+                document.getElementById('conPoints').value = 5;
+                document.getElementById('dexPoints').value = 5;
+                document.getElementById('intPoints').value = 5;
+                document.getElementById('pointsLeft').textContent = 20;
+            }
+        }
+        
+        // 初始化点数监听
+        document.getElementById('strPoints').addEventListener('change', updatePoints);
+        document.getElementById('conPoints').addEventListener('change', updatePoints);
+        document.getElementById('dexPoints').addEventListener('change', updatePoints);
+        document.getElementById('intPoints').addEventListener('change', updatePoints);
+        
+        // 开始游戏
+        function startGame() {
+            const playerName = document.getElementById('playerName').value.trim() || "江湖游侠";
+            const playerClass = document.getElementById('playerClass').value;
+            const str = parseInt(document.getElementById('strPoints').value) || 5;
+            const con = parseInt(document.getElementById('conPoints').value) || 5;
+            const dex = parseInt(document.getElementById('dexPoints').value) || 5;
+            const int = parseInt(document.getElementById('intPoints').value) || 5;
+            
+            // 保存玩家数据
+            currentGameData.player.name = playerName;
+            currentGameData.player.class = document.getElementById('playerClass').options[document.getElementById('playerClass').selectedIndex].text.split(" - ")[0];
+            currentGameData.player.strength = str;
+            currentGameData.player.constitution = con;
+            currentGameData.player.dexterity = dex;
+            currentGameData.player.intelligence = int;
+            
+            // 根据属性计算其他数值
+            currentGameData.player.maxHP = 80 + con * 4;
+            currentGameData.player.currentHP = currentGameData.player.maxHP;
+            currentGameData.player.maxMP = 60 + int * 4;
+            currentGameData.player.currentMP = currentGameData.player.maxMP;
+            currentGameData.player.attack = 5 + str;
+            currentGameData.player.defense = 2 + Math.floor(con / 2);
+            
+            // 根据门派调整
+            if (playerClass === 'monk') {
+                currentGameData.player.defense += 3;
+            } else if (playerClass === 'assassin') {
+                currentGameData.player.attack += 3;
+            } else if (playerClass === 'scholar') {
+                currentGameData.player.maxMP += 20;
+                currentGameData.player.currentMP += 20;
+            }
+            
+            // 隐藏开始界面，显示游戏界面
+            document.getElementById('startModal').style.display = 'none';
+            document.getElementById('gameContent').style.display = 'block';
+            
+            // 更新UI
+            updateUI();
+            showStory(1);
+            
+            // 显示欢迎消息
+            addCombatMessage(`欢迎${playerName}来到江湖！`, "player-msg");
+            showNotification("游戏开始！你的江湖之旅由此展开。");
+        }
+        
+        // 更新UI显示
+        function updateUI() {
+            const p = currentGameData.player;
+            
+            document.getElementById('charName').textContent = p.name;
+            document.getElementById('charClass').textContent = p.class;
+            document.getElementById('charLevel').textContent = p.level;
+            document.getElementById('charHP').textContent = `${p.currentHP}/${p.maxHP}`;
+            document.getElementById('charMP').textContent = `${p.currentMP}/${p.maxMP}`;
+            document.getElementById('charAttack').textContent = p.attack;
+            document.getElementById('charDefense').textContent = p.defense;
+            document.getElementById('charXP').textContent = `${p.xp}/${p.xpToNext}`;
+            
+            // 更新经验条
+            const xpPercent = Math.min(100, (p.xp / p.xpToNext) * 100);
+            document.getElementById('xpBar').style.width = `${xpPercent}%`;
+            
+            // 更新背包
+            const inventoryEl = document.getElementById('inventory');
+            inventoryEl.innerHTML = '';
+            
+            currentGameData.inventory.forEach(item => {
+                const itemEl = document.createElement('div');
+                itemEl.className = 'item';
+                itemEl.innerHTML = `
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-count">${item.count}</div>
+                    <div>${item.effect}</div>
+                `;
+                inventoryEl.appendChild(itemEl);
+            });
+        }
+        
+        // 显示剧情
+        function showStory(storyId) {
+            const story = currentGameData.storyBranches[storyId];
+            if (!story) {
+                // 如果找不到剧情，返回起始点
+                showStory(1);
+                return;
+            }
+            
+            currentGameData.currentStory = storyId;
+            currentGameData.gameTurn++;
+            
+            // 显示剧情文本
+            const storyBox = document.getElementById('storyBox');
+            storyBox.innerHTML = `
+                <div class="story-text" style="color: #FFA500; font-weight: bold;">${story.title}</div>
+                ${story.text.split('\n').map(line => `<div class="story-text">${line}</div>`).join('')}
+            `;
+            
+            // 显示选择
+            const choicesContainer = document.getElementById('choicesContainer');
+            choicesContainer.innerHTML = '';
+            
+            story.choices.forEach(choice => {
+                const button = document.createElement('button');
+                button.className = 'choice-btn';
+                button.textContent = choice.text;
+                button.onclick = () => makeChoice(storyId, choice);
+                choicesContainer.appendChild(button);
+            });
+            
+            // 自动滚动到底部
+            storyBox.scrollTop = storyBox.scrollHeight;
+        }
+        
+        // 做出选择
+        function makeChoice(storyId, choice) {
+            const story = currentGameData.storyBranches[storyId];
+            
+            // 记录选择
+            currentGameData.lastChoice = choice.text;
+            
+            // 处理效果
+            if (choice.effect.includes("战斗")) {
+                startCombat();
+                return;
+            } else if (choice.effect.includes("消耗") && choice.effect.includes("银两")) {
+                const amount = parseInt(choice.effect.match(/\d+/)[0]);
+                if (hasEnoughMoney(amount)) {
+                    removeMoney(amount);
+                    addCombatMessage(`花费了${amount}两银子。`, "player-msg");
+                } else {
+                    addCombatMessage("银两不足！", "enemy-msg");
+                    // 银两不足，进入不同分支
+                    showStory(6); // 进入破财消灾但没钱的分支
+                    return;
+                }
+            } else if (choice.effect.includes("恢复")) {
+                if (choice.effect.includes("HP")) {
+                    const amount = parseInt(choice.effect.match(/\d+/)[0]);
+                    healPlayer(amount);
+                } else if (choice.effect.includes("MP")) {
+                    const amount = parseInt(choice.effect.match(/\d+/)[0]);
+                    restoreMP(amount);
+                } else {
+                    healPlayer(10);
+                }
+            } else if (choice.effect.includes("获得")) {
+                if (choice.effect.includes("经验")) {
+                    const xpMatch = choice.effect.match(/\d+/);
+                    if (xpMatch) {
+                        const xp = parseInt(xpMatch[0]);
+                        gainXP(xp);
+                    }
+                }
+                if (choice.effect.includes("银两")) {
+                    const moneyMatch = choice.effect.match(/\d+/);
+                    if (moneyMatch) {
+                        const money = parseInt(moneyMatch[0]);
+                        addMoney(money);
+                    }
+                }
+                if (choice.effect.includes("内力")) {
+                    const mp = parseInt(choice.effect.match(/\d+/)[0]);
+                    currentGameData.player.maxMP += mp;
+                    currentGameData.player.currentMP += mp;
+                    addCombatMessage(`内力上限增加了${mp}点！`, "heal-msg");
+                }
+            } else if (choice.effect.includes("检定")) {
+                const roll = rollDice(20, false);
+                let bonus = 0;
+                
+                if (choice.text.includes("力量")) {
+                    bonus = Math.floor(currentGameData.player.strength / 2);
+                } else if (choice.text.includes("口才") || choice.text.includes("说服")) {
+                    bonus = Math.floor(currentGameData.player.intelligence / 2);
+                } else if (choice.text.includes("敏捷")) {
+                    bonus = Math.floor(currentGameData.player.dexterity / 2);
+                }
+                
+                const total = roll + bonus;
+                addCombatMessage(`掷骰结果: ${roll} + ${bonus}(加成) = ${total}`, "player-msg");
+                
+                if (total >= 12) {
+                    addCombatMessage("检定成功！", "heal-msg");
+                    // 成功则进入下一剧情
+                    showStory(choice.nextStory);
+                } else {
+                    addCombatMessage("检定失败！", "enemy-msg");
+                    // 失败则可能进入战斗或其他分支
+                    if (storyId === 5 || storyId === 2) {
+                        // 战斗相关检定失败
+                        addCombatMessage("地痞们被你激怒，发动攻击！", "enemy-msg");
+                        startCombat();
+                    } else {
+                        // 其他检定失败，返回起始点
+                        showStory(1);
+                    }
+                }
+                return;
+            } else if (choice.effect === "商店") {
+                // 商店逻辑
+                if (storyId === 22) { // 武器铺
+                    if (choice.text.includes("精钢剑")) {
+                        if (hasEnoughMoney(30)) {
+                            removeMoney(30);
+                            addItemToInventory(6, "精钢剑", "weapon", 1, "攻击力+8");
+                            currentGameData.player.attack += 8;
+                            addCombatMessage("购买了精钢剑，攻击力增加了8点！", "player-msg");
+                        } else {
+                            addCombatMessage("银两不足，无法购买精钢剑！", "enemy-msg");
+                        }
+                    } else if (choice.text.includes("环首刀")) {
+                        if (hasEnoughMoney(25)) {
+                            removeMoney(25);
+                            addItemToInventory(7, "环首刀", "weapon", 1, "攻击力+6");
+                            currentGameData.player.attack += 6;
+                            addCombatMessage("购买了环首刀，攻击力增加了6点！", "player-msg");
+                        } else {
+                            addCombatMessage("银两不足，无法购买环首刀！", "enemy-msg");
+                        }
+                    }
+                }
+            }
+            
+            // 进入下一个剧情
+            if (choice.nextStory) {
+                showStory(choice.nextStory);
+            } else {
+                // 如果没有指定下一个剧情，返回起始点
+                showStory(1);
+            }
+            
+            updateUI();
+        }
+        
+        // 开始战斗
+        function startCombat() {
+            const enemyHP = 30;
+            const enemyAttack = 8;
+            const enemyDefense = 3;
+            let currentEnemyHP = enemyHP;
+            
+            addCombatMessage("战斗开始！", "player-msg");
+            addCombatMessage(`敌人: 地痞流氓 (HP: ${currentEnemyHP}/${enemyHP})`, "enemy-msg");
+            
+            // 战斗循环
+            function combatTurn() {
+                if (currentGameData.player.currentHP <= 0) {
+                    addCombatMessage("你被击败了！", "enemy-msg");
+                    addCombatMessage("你从昏迷中醒来，发现身上的银两少了一些...", "enemy-msg");
+                    removeMoney(10);
+                    healPlayer(currentGameData.player.maxHP / 2);
+                    updateUI();
+                    return;
+                }
+                
+                if (currentEnemyHP <= 0) {
+                    addCombatMessage("你击败了敌人！", "heal-msg");
+                    addCombatMessage("获得20经验值和10银两", "player-msg");
+                    gainXP(20);
+                    addMoney(10);
+                    updateUI();
+                    // 战斗结束后返回剧情
+                    setTimeout(() => showStory(13), 2000);
+                    return;
+                }
+                
+                // 玩家攻击
+                const playerRoll = rollDice(20, false);
+                const playerAttackBonus = Math.floor(currentGameData.player.strength / 2);
+                const playerTotal = playerRoll + playerAttackBonus + currentGameData.player.attack;
+                
+                if (playerTotal > enemyDefense + 10) {
+                    const damage = Math.max(1, currentGameData.player.attack + Math.floor(Math.random() * 6));
+                    currentEnemyHP -= damage;
+                    addCombatMessage(`你对敌人造成${damage}点伤害！ (掷骰: ${playerRoll}+${playerAttackBonus}+${currentGameData.player.attack})`, "damage-msg");
+                } else {
+                    addCombatMessage(`你的攻击被敌人躲开了！ (掷骰: ${playerRoll}+${playerAttackBonus}+${currentGameData.player.attack})`, "player-msg");
+                }
+                
+                // 敌人攻击
+                if (currentEnemyHP > 0) {
+                    setTimeout(() => {
+                        const enemyRoll = rollDice(20, false);
+                        const enemyTotal = enemyRoll + enemyAttack;
+                        
+                        if (enemyTotal > currentGameData.player.defense + 10) {
+                            const damage = Math.max(1, enemyAttack + Math.floor(Math.random() * 4));
+                            currentGameData.player.currentHP -= damage;
+                            addCombatMessage(`敌人对你造成${damage}点伤害！ (掷骰: ${enemyRoll}+${enemyAttack})`, "damage-msg");
+                            updateUI();
+                        } else {
+                            addCombatMessage(`敌人的攻击被你格挡了！ (掷骰: ${enemyRoll}+${enemyAttack})`, "player-msg");
+                        }
+                        
+                        // 继续下一轮
+                        setTimeout(combatTurn, 1000);
+                    }, 1000);
+                } else {
+                    setTimeout(combatTurn, 1000);
+                }
+            }
+            
+            combatTurn();
+        }
+        
+        // 掷骰函数
+        function rollDice(sides, showResult = true) {
+            const result = Math.floor(Math.random() * sides) + 1;
+            
+            if (showResult) {
+                document.getElementById('diceResult').textContent = `掷出了 1d${sides}: ${result}`;
+                addCombatMessage(`掷骰 1d${sides}: ${result}`, "player-msg");
+            }
+            
+            return result;
+        }
+        
+        // 添加战斗消息
+        function addCombatMessage(message, className = "player-msg") {
+            const combatLog = document.getElementById('combatLog');
+            const msgElement = document.createElement('div');
+            msgElement.className = `combat-msg ${className}`;
+            msgElement.textContent = message;
+            combatLog.appendChild(msgElement);
+            
+            // 自动滚动到底部
+            combatLog.scrollTop = combatLog.scrollHeight;
+        }
+        
+        // 治疗玩家
+        function healPlayer(amount) {
+            const player = currentGameData.player;
+            player.currentHP = Math.min(player.maxHP, player.currentHP + amount);
+            addCombatMessage(`恢复了${amount}点生命值。`, "heal-msg");
+        }
+        
+        // 恢复内力
+        function restoreMP(amount) {
+            const player = currentGameData.player;
+            player.currentMP = Math.min(player.maxMP, player.currentMP + amount);
+            addCombatMessage(`恢复了${amount}点内力值。`, "heal-msg");
+        }
+        
+        // 获得经验
+        function gainXP(amount) {
+            const player = currentGameData.player;
+            player.xp += amount;
+            
+            if (player.xp >= player.xpToNext) {
+                player.level++;
+                player.xp -= player.xpToNext;
+                player.xpToNext = Math.floor(player.xpToNext * 1.5);
+                
+                // 升级奖励
+                player.maxHP += 10;
+                player.currentHP = player.maxHP;
+                player.maxMP += 5;
+                player.currentMP = player.maxMP;
+                player.attack += 2;
+                player.defense += 1;
+                
+                addCombatMessage(`恭喜升级！现在等级：${player.level}`, "heal-msg");
+                showNotification(`恭喜升级到${player.level}级！`);
+            }
+        }
+        
+        // 检查是否有足够银两
+        function hasEnoughMoney(amount) {
+            const moneyItem = currentGameData.inventory.find(item => item.name === "银两");
+            return moneyItem && moneyItem.count >= amount;
+        }
+        
+        // 添加银两
+        function addMoney(amount) {
+            const moneyItem = currentGameData.inventory.find(item => item.name === "银两");
+            if (moneyItem) {
+                moneyItem.count += amount;
+            } else {
+                currentGameData.inventory.push({ id: 5, name: "银两", type: "currency", count: amount, effect: "货币" });
+            }
+            addCombatMessage(`获得了${amount}两银子。`, "player-msg");
+        }
+        
+        // 移除银两
+        function removeMoney(amount) {
+            const moneyItem = currentGameData.inventory.find(item => item.name === "银两");
+            if (moneyItem && moneyItem.count >= amount) {
+                moneyItem.count -= amount;
+                return true;
+            }
+            return false;
+        }
+        
+        // 添加物品到背包
+        function addItemToInventory(id, name, type, count, effect) {
+            const existingItem = currentGameData.inventory.find(item => item.name === name);
+            if (existingItem) {
+                existingItem.count += count;
+            } else {
+                currentGameData.inventory.push({ id, name, type, count, effect });
+            }
+        }
+        
+        // 显示通知
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // 保存游戏
+        function saveGame() {
+            try {
+                localStorage.setItem('wuxiaGameSave', JSON.stringify(currentGameData));
+                showNotification("游戏已保存！");
+                addCombatMessage("游戏进度已保存。", "player-msg");
+            } catch (e) {
+                showNotification("保存失败：" + e.message);
+            }
+        }
+        
+        // 读取游戏
+        function loadGame() {
+            try {
+                const savedData = localStorage.getItem('wuxiaGameSave');
+                if (savedData) {
+                    currentGameData = JSON.parse(savedData);
+                    updateUI();
+                    showStory(currentGameData.currentStory);
+                    showNotification("游戏已加载！");
+                    addCombatMessage("游戏进度已加载。", "player-msg");
+                } else {
+                    showNotification("没有找到保存的游戏！");
+                }
+            } catch (e) {
+                showNotification("加载失败：" + e.message);
+            }
+        }
+        
+        // 重置游戏
+        function resetGame() {
+            if (confirm("确定要重新开始游戏吗？当前进度将会丢失！")) {
+                currentGameData = JSON.parse(JSON.stringify(gameData));
+                document.getElementById('startModal').style.display = 'flex';
+                document.getElementById('gameContent').style.display = 'none';
+                
+                // 重置属性点
+                document.getElementById('strPoints').value = 5;
+                document.getElementById('conPoints').value = 5;
+                document.getElementById('dexPoints').value = 5;
+                document.getElementById('intPoints').value = 5;
+                document.getElementById('pointsLeft').textContent = 20;
+            }
+        }
+        
+        // 自动保存
+        setInterval(saveGame, 30000); // 每30秒自动保存
+        
+        // 尝试加载之前的游戏
+        window.onload = function() {
+            const savedData = localStorage.getItem('wuxiaGameSave');
+            if (savedData) {
+                if (confirm("检测到有保存的游戏进度，是否加载？")) {
+                    loadGame();
+                }
+            }
+        };
+    </script>
+</body>
+</html>
